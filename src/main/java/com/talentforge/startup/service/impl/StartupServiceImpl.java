@@ -10,6 +10,7 @@ import com.talentforge.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -56,5 +57,24 @@ public class StartupServiceImpl implements StartupService {
                 .fundingRequired(savedStartup.getFundingRequired())
                 .founderName(founder.getFullName())
                 .build();
+    }
+    @Override
+    public List<StartupResponse> getAllStartups() {
+
+        return startupRepository.findAll()
+                .stream()
+                .map(startup -> StartupResponse.builder()
+                        .id(startup.getId())
+                        .name(startup.getName())
+                        .description(startup.getDescription())
+                        .industry(startup.getIndustry())
+                        .location(startup.getLocation())
+                        .website(startup.getWebsite())
+                        .stage(startup.getStage())
+                        .fundingRequired(startup.getFundingRequired())
+                        .founderName(startup.getFounder().getFullName())
+                        .build()
+                )
+                .toList();
     }
 }

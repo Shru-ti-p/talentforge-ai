@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/startups")
@@ -28,5 +29,9 @@ public class StartupController {
                 request,
                 founderEmail
         );
+    }
+    @GetMapping
+    public List<StartupResponse> getAllStartups() {
+        return startupService.getAllStartups();
     }
 }
