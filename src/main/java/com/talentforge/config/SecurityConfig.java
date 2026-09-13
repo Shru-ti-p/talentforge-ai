@@ -41,16 +41,29 @@ public class SecurityConfig {
                                 "/api/v1/auth/login"
                         ).permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/startups/**")
-                        .hasRole("FOUNDER")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/startups/**"
+                        ).hasRole("FOUNDER")
 
-                        .requestMatchers(HttpMethod.GET, "/api/v1/startups/**")
-                        .authenticated()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/applications/**"
+                        ).hasRole("DEVELOPER")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/applications/**"
+                        ).hasRole("FOUNDER")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/startups/**"
+                        ).authenticated()
 
                         .anyRequest()
                         .authenticated()
                 )
-
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class

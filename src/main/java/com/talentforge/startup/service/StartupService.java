@@ -13,4 +13,8 @@ public interface StartupService {
     );
 
     List<StartupResponse> getAllStartups();
+
+    StartupResponse getStartupById(Long startupId);
+
+    List<StartupResponse> getMyStartups(String founderEmail);
 }

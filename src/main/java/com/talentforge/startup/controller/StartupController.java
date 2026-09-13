@@ -34,4 +34,20 @@ public class StartupController {
     public List<StartupResponse> getAllStartups() {
         return startupService.getAllStartups();
     }
+    @GetMapping("/my-startups")
+    public List<StartupResponse> getMyStartups(
+            Authentication authentication
+    ) {
+
+        String founderEmail = authentication.getName();
+
+        return startupService.getMyStartups(founderEmail);
+    }
+    @GetMapping("/{startupId}")
+    public StartupResponse getStartupById(
+            @PathVariable Long startupId
+    ) {
+        return startupService.getStartupById(startupId);
+    }
+
 }

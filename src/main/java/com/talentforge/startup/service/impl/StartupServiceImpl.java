@@ -9,7 +9,9 @@ import com.talentforge.user.entity.User;
 import com.talentforge.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
@@ -25,12 +27,10 @@ public class StartupServiceImpl implements StartupService {
             String founderEmail
     ) {
 
-        // Find logged-in founder
         User founder = userRepository.findByEmail(founderEmail)
                 .orElseThrow(() ->
                         new RuntimeException("Founder not found"));
 
-        // Create startup entity
         Startup startup = Startup.builder()
                 .name(request.getName())
                 .description(request.getDescription())
@@ -42,10 +42,8 @@ public class StartupServiceImpl implements StartupService {
                 .founder(founder)
                 .build();
 
-        // Save startup
         Startup savedStartup = startupRepository.save(startup);
 
-        // Convert Entity → DTO
         return StartupResponse.builder()
                 .id(savedStartup.getId())
                 .name(savedStartup.getName())
@@ -58,6 +56,7 @@ public class StartupServiceImpl implements StartupService {
                 .founderName(founder.getFullName())
                 .build();
     }
+
     @Override
     public List<StartupResponse> getAllStartups() {
 
@@ -72,7 +71,56 @@ public class StartupServiceImpl implements StartupService {
                         .website(startup.getWebsite())
                         .stage(startup.getStage())
                         .fundingRequired(startup.getFundingRequired())
-                        .founderName(startup.getFounder().getFullName())
+                        .founderName(
+                                startup.getFounder().getFullName()
+                        )
+                        .build()
+                )
+                .toList();
+    }
+
+    @Override
+    public StartupResponse getStartupById(Long startupId) {
+
+        Startup startup = startupRepository.findById(startupId)
+                .orElseThrow(() ->
+                        new RuntimeException("Startup not found"));
+
+        return StartupResponse.builder()
+                .id(startup.getId())
+                .name(startup.getName())
+                .description(startup.getDescription())
+                .industry(startup.getIndustry())
+                .location(startup.getLocation())
+                .website(startup.getWebsite())
+                .stage(startup.getStage())
+                .fundingRequired(startup.getFundingRequired())
+                .founderName(
+                        startup.getFounder().getFullName()
+                )
+                .build();
+    }
+    @Override
+    public List<StartupResponse> getMyStartups(String founderEmail) {
+
+        // Find currently logged-in user
+        User founder = userRepository.findByEmail(founderEmail)
+                .orElseThrow(() ->
+                        new RuntimeException("Founder not found"));
+
+        // Find startups created by this founder
+        return startupRepository.findByFounderId(founder.getId())
+                .stream()
+                .map(startup -> StartupResponse.builder()
+                        .id(startup.getId())
+                        .name(startup.getName())
+                        .description(startup.getDescription())
+                        .industry(startup.getIndustry())
+                        .location(startup.getLocation())
+                        .website(startup.getWebsite())
+                        .stage(startup.getStage())
+                        .fundingRequired(startup.getFundingRequired())
+                        .founderName(founder.getFullName())
                         .build()
                 )
                 .toList();
